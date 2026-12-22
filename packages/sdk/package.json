@@ -1,0 +1,43 @@
+{
+  "name": "@easy-auth/sdk",
+  "version": "0.1.0",
+  "description": "Thin TypeScript SPA and backend middleware SDK for easy-auth",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
+    },
+    "./express": {
+      "types": "./dist/adapters/express.d.ts",
+      "default": "./dist/adapters/express.js"
+    },
+    "./fastify": {
+      "types": "./dist/adapters/fastify.d.ts",
+      "default": "./dist/adapters/fastify.js"
+    },
+    "./next": {
+      "types": "./dist/adapters/next.d.ts",
+      "default": "./dist/adapters/next.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist dist-test *.tsbuildinfo",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "pnpm build:test && node --test 'dist-test/test/**/*.test.js'",
+    "test:security": "pnpm build:test && node --test 'dist-test/test/security/*.test.js'"
+  },
+  "dependencies": {
+    "jose": "^6.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+# Configuration template for automated offline AI security scanners (e.g., anthropics/oss-scanner)
+name: easy-auth
+language: typescript
+license: MIT
+build_and_test:
+  offline: true
+  commands:
+    - pnpm install --offline --frozen-lockfile
+    - pnpm typecheck
+    - pnpm build
+    - pnpm test:security
+fuzz_or_security_targets:
+  - packages/core/test/security
+  - packages/rbac/test/security
+  - packages/sdk/test/security
+  - packages/service/test/security

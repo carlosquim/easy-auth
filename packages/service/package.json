@@ -1,0 +1,39 @@
+{
+  "name": "@easy-auth/service",
+  "version": "0.1.0",
+  "description": "Standalone HTTP service, Hosted Login UI, production store adapters, and Docker image for easy-auth",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "easy-auth-service": "./dist/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist dist-test *.tsbuildinfo",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "start": "node dist/server.js",
+    "test": "pnpm build:test && node --test 'dist-test/test/**/*.test.js'",
+    "test:security": "pnpm build:test && node --test 'dist-test/test/security/*.test.js'"
+  },
+  "dependencies": {
+    "@easy-auth/core": "workspace:*",
+    "@hono/node-server": "^1.13.0",
+    "hono": "^4.7.0",
+    "jose": "^6.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@easy-auth/rbac": "workspace:*",
+    "@easy-auth/sdk": "workspace:*"
+  }
+}

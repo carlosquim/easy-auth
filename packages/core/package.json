@@ -1,0 +1,29 @@
+{
+  "name": "@easy-auth/core",
+  "version": "0.1.0",
+  "description": "Core OIDC (Google & Microsoft Entra ID), JWT, refresh rotation, and backend validation engine for easy-auth",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist dist-test *.tsbuildinfo",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "pnpm build:test && node --test 'dist-test/test/**/*.test.js'",
+    "test:security": "pnpm build:test && node --test 'dist-test/test/security/*.test.js'"
+  },
+  "dependencies": {
+    "jose": "^6.0.0",
+    "oauth4webapi": "^3.3.0",
+    "zod": "^3.24.0"
+  }
+}

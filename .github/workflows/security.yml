@@ -1,0 +1,73 @@
+name: Security and Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify-and-security-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and build
+        run: pnpm typecheck && pnpm build
+
+      - name: Run full security regression suite
+        run: pnpm test:security
+
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high
+
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config p/typescript --config p/owasp-top-ten --error
+
+  osv-scanner:
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@main
+    with:
+      scan-args: |-
+        --lockfile=pnpm-lock.yaml
+
+  docker-offline-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prefetch dependencies into BuildKit fetcher stage
+        run: docker build --target fetcher -t easy-auth:fetcher .
+      - name: Run offline build and security tests with network disabled
+        run: docker build --network=none --target tester -t easy-auth:tester .
+      - name: Build hardened distroless runtime image
+        run: docker build --network=none --target runner -t easy-auth:runner .
